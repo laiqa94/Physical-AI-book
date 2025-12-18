@@ -1,0 +1,342 @@
+openapi: 3.0.0
+info:
+  title: Physical AI & Humanoid Robotics Book API
+  description: API for accessing book content, progress tracking, and interactive features
+  version: 1.0.0
+
+paths:
+  /modules:
+    get:
+      summary: Get all book modules
+      description: Retrieve a list of all modules in the Physical AI & Humanoid Robotics book
+      responses:
+        '200':
+          description: List of modules
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Module'
+
+  /modules/{moduleId}:
+    get:
+      summary: Get module details
+      description: Retrieve detailed information about a specific module
+      parameters:
+        - name: moduleId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the module to retrieve
+      responses:
+        '200':
+          description: Module details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Module'
+        '404':
+          description: Module not found
+
+  /modules/{moduleId}/chapters:
+    get:
+      summary: Get chapters in a module
+      description: Retrieve all chapters within a specific module
+      parameters:
+        - name: moduleId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the module
+      responses:
+        '200':
+          description: List of chapters in the module
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Chapter'
+
+  /chapters/{chapterId}:
+    get:
+      summary: Get chapter content
+      description: Retrieve the content of a specific chapter
+      parameters:
+        - name: chapterId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the chapter to retrieve
+      responses:
+        '200':
+          description: Chapter content
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Chapter'
+        '404':
+          description: Chapter not found
+
+  /code-examples/{exampleId}:
+    get:
+      summary: Get code example
+      description: Retrieve a specific code example with its explanation and expected output
+      parameters:
+        - name: exampleId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the code example
+      responses:
+        '200':
+          description: Code example details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CodeExample'
+        '404':
+          description: Code example not found
+
+  /exercises/{exerciseId}:
+    post:
+      summary: Submit exercise solution
+      description: Submit a solution for an exercise to be validated
+      parameters:
+        - name: exerciseId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the exercise
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExerciseSubmission'
+      responses:
+        '200':
+          description: Exercise evaluation result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExerciseResult'
+        '400':
+          description: Invalid submission
+
+components:
+  schemas:
+    Module:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Unique identifier for the module
+        title:
+          type: string
+          description: Title of the module
+        description:
+          type: string
+          description: Brief description of the module
+        learningObjectives:
+          type: array
+          items:
+            type: string
+          description: List of learning objectives for the module
+        prerequisites:
+          type: array
+          items:
+            type: string
+          description: Prerequisites for this module
+        duration:
+          type: number
+          description: Estimated duration to complete the module (in hours)
+        difficultyLevel:
+          type: string
+          enum: [beginner, intermediate, advanced]
+          description: Difficulty level of the module
+        technologyStack:
+          type: array
+          items:
+            type: string
+          description: Technologies covered in this module
+        chapters:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChapterSummary'
+
+    ChapterSummary:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Unique identifier for the chapter
+        title:
+          type: string
+          description: Title of the chapter
+        wordCount:
+          type: number
+          description: Approximate word count of the chapter
+        estimatedReadingTime:
+          type: number
+          description: Estimated time to read the chapter (in minutes)
+
+    Chapter:
+      allOf:
+        - $ref: '#/components/schemas/ChapterSummary'
+        - type: object
+          properties:
+            content:
+              type: string
+              description: The chapter content in Markdown format
+            learningObjectives:
+              type: array
+              items:
+                type: string
+              description: Specific learning objectives for this chapter
+            contentSections:
+              type: array
+              items:
+                $ref: '#/components/schemas/ContentSection'
+            codeExamples:
+              type: array
+              items:
+                $ref: '#/components/schemas/CodeExample'
+            exercises:
+              type: array
+              items:
+                $ref: '#/components/schemas/Exercise'
+            diagrams:
+              type: array
+              items:
+                $ref: '#/components/schemas/Diagram'
+
+    ContentSection:
+      type: object
+      properties:
+        title:
+          type: string
+          description: Title of the content section
+        type:
+          type: string
+          enum: [theory, concept, tooling, application, integration]
+          description: Type of content in this section
+        content:
+          type: string
+          description: The content of this section in Markdown format
+        learningOutcome:
+          type: string
+          description: What the student should understand after reading
+        duration:
+          type: number
+          description: Estimated time to read/understand this section (in minutes)
+
+    CodeExample:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Unique identifier for the code example
+        title:
+          type: string
+          description: Description of the example
+        language:
+          type: string
+          enum: [python, ros2, bash, c++, other]
+          description: Programming language of the example
+        code:
+          type: string
+          description: The actual code content
+        explanation:
+          type: string
+          description: Explanation of what the code does and why
+        expectedOutput:
+          type: string
+          description: What should happen when the code runs
+        difficulty:
+          type: string
+          enum: [basic, intermediate, advanced]
+          description: Difficulty level of the code example
+
+    Exercise:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Unique identifier for the exercise
+        title:
+          type: string
+          description: Title of the exercise
+        type:
+          type: string
+          enum: [concept-check, hands-on-lab, challenge-problem]
+          description: Type of exercise
+        description:
+          type: string
+          description: What the student needs to do
+        difficulty:
+          type: string
+          enum: [basic, intermediate, advanced]
+          description: Difficulty level of the exercise
+        estimatedTime:
+          type: number
+          description: Estimated time to complete the exercise (in minutes)
+        validationCriteria:
+          type: array
+          items:
+            type: string
+          description: How to verify completion of the exercise
+
+    Diagram:
+      type: object
+      properties:
+        title:
+          type: string
+          description: Title of the diagram
+        type:
+          type: string
+          enum: [architecture, flow, process, system, code-structure]
+          description: Type of diagram
+        description:
+          type: string
+          description: What the diagram illustrates
+        source:
+          type: string
+          description: Path to the diagram source file
+        altText:
+          type: string
+          description: Accessibility description
+
+    ExerciseSubmission:
+      type: object
+      properties:
+        solution:
+          type: string
+          description: The submitted solution
+        userId:
+          type: string
+          description: ID of the user submitting the solution
+
+    ExerciseResult:
+      type: object
+      properties:
+        success:
+          type: boolean
+          description: Whether the submission was successful
+        feedback:
+          type: string
+          description: Feedback on the submission
+        score:
+          type: number
+          description: Score for the submission (0-100)
+        validationDetails:
+          type: array
+          items:
+            type: string
+            description: Details about the validation results

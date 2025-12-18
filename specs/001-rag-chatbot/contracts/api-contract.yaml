@@ -1,0 +1,292 @@
+openapi: 3.0.0
+info:
+  title: RAG Chatbot API
+  description: API for the Integrated RAG Chatbot for a Published Technical Book
+  version: 1.0.0
+  contact:
+    name: Development Team
+
+servers:
+  - url: https://api.rag-chatbot.com
+    description: Production server
+  - url: https://staging-api.rag-chatbot.com
+    description: Staging server
+
+paths:
+  /api/v1/sessions:
+    post:
+      summary: Create a new chat session
+      description: Creates a new chat session with specified mode
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - mode
+              properties:
+                mode:
+                  type: string
+                  enum: [global_book_rag, selected_text_only]
+                  description: The mode for the chat session
+                selected_text:
+                  type: string
+                  description: Text selected by user (required for selected_text_only mode)
+      responses:
+        '201':
+          description: Session created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  session_id:
+                    type: string
+                    format: uuid
+                  session_token:
+                    type: string
+                  mode:
+                    type: string
+                    enum: [global_book_rag, selected_text_only]
+                  created_at:
+                    type: string
+                    format: date-time
+        '400':
+          description: Invalid request parameters
+
+  /api/v1/sessions/{session_id}/messages:
+    post:
+      summary: Send a message in a chat session
+      description: Sends a message and receives a response based on the session mode
+      parameters:
+        - name: session_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - content
+              properties:
+                content:
+                  type: string
+                  description: The user's message/question
+                context_validation_only:
+                  type: boolean
+                  default: false
+                  description: If true, only validate context without generating response
+      responses:
+        '200':
+          description: Message processed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message_id:
+                    type: string
+                    format: uuid
+                  response:
+                    type: string
+                    description: The chatbot's response
+                  sources:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        content_id:
+                          type: string
+                          format: uuid
+                        title:
+                          type: string
+                        source_path:
+                          type: string
+                  confidence_score:
+                    type: number
+                    format: float
+                    minimum: 0.0
+                    maximum: 1.0
+                  mode:
+                    type: string
+                    enum: [global_book_rag, selected_text_only]
+        '400':
+          description: Invalid request or insufficient context
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                  message:
+                    type: string
+        '404':
+          description: Session not found
+
+  /api/v1/sessions/{session_id}:
+    get:
+      summary: Get session details
+      description: Retrieve information about a specific chat session
+      parameters:
+        - name: session_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Session details retrieved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  session_id:
+                    type: string
+                    format: uuid
+                  mode:
+                    type: string
+                    enum: [global_book_rag, selected_text_only]
+                  selected_text:
+                    type: string
+                  created_at:
+                    type: string
+                    format: date-time
+                  updated_at:
+                    type: string
+                    format: date-time
+                  message_count:
+                    type: integer
+        '404':
+          description: Session not found
+
+  /api/v1/sessions/{session_id}/history:
+    get:
+      summary: Get chat history
+      description: Retrieve the message history for a session
+      parameters:
+        - name: session_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 50
+            maximum: 100
+        - name: offset
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 0
+      responses:
+        '200':
+          description: Chat history retrieved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  messages:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        role:
+                          type: string
+                          enum: [user, assistant]
+                        content:
+                          type: string
+                        timestamp:
+                          type: string
+                          format: date-time
+                        context_used:
+                          type: object
+                        source_chunks:
+                          type: array
+                          items:
+                            type: string
+                            format: uuid
+                  total_count:
+                    type: integer
+        '404':
+          description: Session not found
+
+  /api/v1/validate-context:
+    post:
+      summary: Validate context without generating response
+      description: Validate if the provided context can answer a question without generating a response
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - content
+                - context
+              properties:
+                content:
+                  type: string
+                  description: The question to validate
+                context:
+                  type: string
+                  description: The context to validate against (for selected-text mode)
+                mode:
+                  type: string
+                  enum: [global_book_rag, selected_text_only]
+                  description: The mode to validate in
+      responses:
+        '200':
+          description: Context validation result
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  can_answer:
+                    type: boolean
+                  confidence_score:
+                    type: number
+                    format: float
+                    minimum: 0.0
+                    maximum: 1.0
+                  reason:
+                    type: string
+        '400':
+          description: Invalid request parameters
+
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: API key for authentication
+
+security:
+  - ApiKeyAuth: []
+
+tags:
+  - name: Sessions
+    description: Session management endpoints
+  - name: Messages
+    description: Message processing endpoints
+  - name: Validation
+    description: Context validation endpoints

@@ -1,0 +1,200 @@
+/* Custom CSS for Physical AI & Humanoid Robotics Book */
+
+:root {
+  --ifm-color-primary: #2563eb;
+  --ifm-color-primary-dark: #1d4ed8;
+  --ifm-color-primary-darker: #1a47c2;
+  --ifm-color-primary-darkest: #153a9e;
+  --ifm-color-primary-light: #3b82f6;
+  --ifm-color-primary-lighter: #4f8ff7;
+  --ifm-color-primary-lightest: #649af8;
+  --ifm-code-font-size: 95%;
+}
+
+/* Professional typography */
+.docusaurus-highlight-code-line {
+  background-color: rgba(0, 0, 0, 0.1);
+  display: block;
+  margin: 0 calc(-1 * var(--ifm-pre-padding));
+  padding: 0 var(--ifm-pre-padding);
+}
+
+html[data-theme='dark'] .docusaurus-highlight-code-line {
+  background-color: rgba(0, 0, 0, 0.3);
+}
+
+/* Enhanced homepage styling */
+.hero {
+  background: linear-gradient(135deg, #f5f7fa 0%, #e4edf9 100%);
+  padding: 4rem 0;
+  text-align: center;
+}
+
+html[data-theme='dark'] .hero {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+}
+
+.hero__title {
+  font-size: 3rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+  color: #1e293b;
+}
+
+html[data-theme='dark'] .hero__title {
+  color: #f8fafc;
+}
+
+.hero__subtitle {
+  font-size: 1.25rem;
+  color: #64748b;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+html[data-theme='dark'] .hero__subtitle {
+  color: #cbd5e1;
+}
+
+/* Professional card styling for content sections */
+.card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  margin-bottom: 1.5rem;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+}
+
+/* Enhanced sidebar styling */
+.menu {
+  font-size: 0.9rem;
+}
+
+.menu__link {
+  border-radius: 6px;
+  margin-bottom: 2px;
+}
+
+.menu__link--active {
+  background-color: var(--ifm-menu-color-background-active);
+  font-weight: 600;
+}
+
+/* Better content styling */
+.markdown h1 {
+  font-size: 2.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.markdown h2 {
+  font-size: 2rem;
+  margin-top: 2rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--ifm-color-emphasis-300);
+  padding-bottom: 0.5rem;
+}
+
+.markdown h3 {
+  font-size: 1.5rem;
+  margin-top: 1.5rem;
+  margin-bottom: 0.75rem;
+}
+
+/* Improved table styling */
+.markdown table {
+  display: table;
+  width: 100%;
+  overflow-x: auto;
+  margin: 1.5rem 0;
+}
+
+.markdown table th,
+.markdown table td {
+  padding: 0.75rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+}
+
+.markdown table th {
+  background-color: var(--ifm-color-emphasis-100);
+  font-weight: 600;
+}
+
+/* Better code block styling */
+pre {
+  border-radius: 8px;
+  overflow-x: auto;
+}
+
+/* Enhanced button styling */
+.button {
+  border-radius: 6px;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+/* Footer enhancements */
+.footer {
+  background-color: #f8fafc;
+  padding: 3rem 0 2rem;
+}
+
+html[data-theme='dark'] .footer {
+  background-color: #0f172a;
+}
+
+/* Navigation bar enhancements */
+.navbar {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* Breadcrumb styling */
+.theme-edit-this-page {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.5rem 0;
+}
+
+/* Responsive design improvements */
+@media (max-width: 996px) {
+  .hero__title {
+    font-size: 2rem;
+  }
+
+  .hero {
+    padding: 2rem 0;
+  }
+}
+
+/* Custom styling for book content */
+.book-content {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.book-content h1,
+.book-content h2,
+.book-content h3 {
+  color: #1e293b;
+}
+
+html[data-theme='dark'] .book-content h1,
+html[data-theme='dark'] .book-content h2,
+html[data-theme='dark'] .book-content h3 {
+  color: #f8fafc;
+}
+
+/* Professional quote styling */
+.markdown blockquote {
+  border-left: 4px solid var(--ifm-color-primary);
+  background-color: var(--ifm-color-emphasis-100);
+  padding: 1rem 1.5rem;
+  margin: 1.5rem 0;
+  border-radius: 0 4px 4px 0;
+}
+
+html[data-theme='dark'] blockquote {
+  background-color: rgba(37, 99, 235, 0.1);
+}
